@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Question for You</title>
+    <style>
+        body {
+            margin: 0;
+            padding: 0;
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            background: linear-gradient(135deg, #ff9a9e 0%, #fecfef 50%, #fecfef 100%);
+            font-family: 'Arial', sans-serif;
+            overflow: hidden;
+            cursor: pointer;
+        }
+        .question {
+            font-size: 2.5em;
+            text-align: center;
+            margin-bottom: 2em;
+            color: #333;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.1);
+        }
+        .buttons {
+            display: flex;
+            gap: 2em;
+        }
+        button {
+            padding: 1em 2em;
+            font-size: 1.5em;
+            border: none;
+            border-radius: 50px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 8px 16px rgba(0,0,0,0.2);
+        }
+        #yesBtn {
+            background: linear-gradient(45deg, #4CAF50, #45a049);
+            color: white;
+        }
+        #yesBtn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 12px 24px rgba(76,175,80,0.4);
+        }
+        #noBtn {
+            background: linear-gradient(45deg, #f44336, #da190b);
+            color: white;
+            position: relative;
+        }
+        #noBtn:hover {
+            /* Movement handled in JS */
+        }
+        .response {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 2em;
+            text-align: center;
+            opacity: 0;
+            transition: opacity 0.5s;
+            z-index: 10;
+        }
+        .hearts {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            pointer-events: none;
+            opacity: 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="question" id="question">Would you buy me a mandhi 😭❤️</div>
+    <div class="buttons">
+        <button id="yesBtn">Yes ❤️</button>
+        <button id="noBtn">No</button>
+    </div>
+    <div class="response" id="response"></div>
+    <canvas class="hearts" id="hearts"></canvas>
+
+    <script>
+        const noBtn = document.getElementById('noBtn');
+        const yesBtn = document.getElementById('yesBtn');
+        const question = document.getElementById('question');
+        const response = document.getElementById('response');
+        const heartsCanvas = document.getElementById('hearts');
+        const ctx = heartsCanvas.getContext('2d');
+
+        // Set canvas size
+        heartsCanvas.width = window.innerWidth;
+        heartsCanvas.height = window.innerHeight;
+
+        // Move no button on mouse move or touch
+        document.addEventListener('mousemove', moveNoBtn);
+        document.addEventListener('touchmove', moveNoBtn);
+
+        function moveNoBtn(e) {
+            if (noBtn.style.display !== 'none') {
+                let x, y;
+                if (e.touches) {
+                    x = e.touches[0].clientX;
+                    y = e.touches[0].clientY;
+                } else {
+                    x = e.clientX;
+                    y = e.clientY;
+                }
+                // Move away from cursor randomly
+                const newX = x + (Math.random() - 0.5) * 200;
+                const newY = y + (Math.random() - 0.5) * 200;
+                noBtn.style.position = 'fixed';
+                noBtn.style.left = Math.max(0, Math.min(window.innerWidth - 150, newX)) + 'px';
+                noBtn.style.top = Math.max(0, Math.min(window.innerHeight - 100, newY)) + 'px';
+            }
+        }
+
+        // Yes button click
+        yesBtn.addEventListener('click', function() {
+            question.style.display = 'none';
+            document.querySelector('.buttons').style.display = 'none';
+            response.textContent = 'Yay! Thank you so much! I love you! 😍💕';
+            response.style.opacity = '1';
+            createHearts();
+        });
+
+        // Prevent no button click (backup)
+        noBtn.addEventListener('click', function(e) {
+            e.preventDefault();
+            moveNoBtn({clientX: window.innerWidth / 2, clientY: window.innerHeight / 2});
+            return false;
+        });
+
+        // Hearts animation
+        function createHearts() {
+            const hearts = [];
+            for (let i = 0; i < 50; i++) {
+                hearts.push({
+                    x: Math.random() * heartsCanvas.width,
+                    y: Math.random() * heartsCanvas.height,
+                    vx: (Math.random() - 0.5) * 10,
+                    vy: Math.random() * -10 - 5,
+                    life: 1
+                });
+            }
+            function animate() {
+                ctx.clearRect(0, 0, heartsCanvas.width, heartsCanvas.height);
+                hearts.forEach((heart, index) => {
+                    heart.x += heart.vx;
+                    heart.y += heart.vy;
+                    heart.vy += 0.2;
+                    heart.life -= 0.01;
+                    ctx.save();
+                    ctx.globalAlpha = heart.life;
+                    ctx.font = '20px Arial';
+                    ctx.fillText('💖', heart.x, heart.y);
+                    ctx.restore();
+                    if (heart.life <= 0) hearts.splice(index, 1);
+                });
+                if (hearts.length > 0) requestAnimationFrame(animate);
+            }
+            animate();
+        }
+
+        // Resize canvas on window resize
+        window.addEventListener('resize', () => {
+            heartsCanvas.width = window.innerWidth;
+            heartsCanvas.height = window.innerHeight;
+        });
+    </script>
+</body>
+</html>
